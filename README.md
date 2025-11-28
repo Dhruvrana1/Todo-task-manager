@@ -12,7 +12,7 @@ Created as a **Software Engineering mini project**.
 - Clean and professional UI
 
 🧰 Tech Stack
-- **Frontend:** HTML, CSS, Bootstrap 5
+- **Frontend:** HTML, CSS, JavaScript
 - **Backend:** Python Flask
 - **Database:** SQLite
 
