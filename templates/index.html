@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>To-Do Task Manager</title>
+
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"/>
+
+    <style>
+        :root {
+            --bg-page: #f5f7fb;
+            --bg-card: #ffffff;
+            --border-subtle: #e5e7eb;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --primary: #2563eb;
+            --primary-soft: #dbeafe;
+            --success-soft: #dcfce7;
+            --warning-soft: #fef3c7;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            margin: 0;
+            background: radial-gradient(circle at top left, #e0ecff 0, #f5f7fb 40%, #f9fafb 80%);
+            color: var(--text-main);
+        }
+
+        /* Top bar */
+        .top-bar {
+            background: rgba(255, 255, 255, 0.96);
+            border-bottom: 1px solid #e5e7eb;
+            backdrop-filter: blur(10px);
+        }
+
+        .top-bar-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: var(--primary-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .brand-subtitle {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .top-right-text {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Shell */
+        .app-shell {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px 18px 26px;
+        }
+
+        .page-header {
+            margin-bottom: 14px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .page-title i {
+            color: var(--primary);
+        }
+
+        .page-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Summary + progress */
+        .summary-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .summary-card {
+            flex: 1 1 150px;
+            background: var(--bg-card);
+            border-radius: 14px;
+            border: 1px solid var(--border-subtle);
+            padding: 10px 12px;
+        }
+
+        .summary-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+        }
+
+        .summary-value {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .summary-extra {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .summary-chip {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--success-soft);
+            color: #15803d;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .progress-card {
+            margin-top: 12px;
+            background: var(--bg-card);
+            border-radius: 14px;
+            border: 1px solid var(--border-subtle);
+            padding: 10px 12px 8px;
+        }
+
+        .progress-label-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .progress {
+            height: 7px;
+            border-radius: 999px;
+        }
+
+        .progress-bar {
+            border-radius: 999px;
+            background: linear-gradient(to right, #22c55e, #2563eb);
+        }
+
+        /* Layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.4fr);
+            gap: 18px;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        .card-panel {
+            background: var(--bg-card);
+            border-radius: 14px;
+            border: 1px solid var(--border-subtle);
+            padding: 14px 14px 12px;
+        }
+
+        /* Form */
+        .form-label {
+            font-size: 13px;
+            color: #374151;
+            margin-bottom: 4px;
+        }
+
+        .form-control,
+        .form-select,
+        textarea {
+            font-size: 14px;
+            border-radius: 10px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            font-size: 14px;
+            border-radius: 999px;
+            padding-inline: 18px;
+            font-weight: 500;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+
+        .hint-text {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        /* Table & tasks */
+        .task-list-container {
+            max-height: 420px;
+            overflow-y: auto;
+        }
+
+        .table thead th {
+            font-size: 11px;
+            font-weight: 600;
+            color: #6b7280;
+            border-bottom-width: 1px;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+        }
+
+        .table tbody td {
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        .task-title {
+            font-weight: 500;
+        }
+
+        .task-title.completed {
+            text-decoration: line-through;
+            color: #9ca3af;
+        }
+
+        .task-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .badge-status {
+            font-size: 11px;
+            border-radius: 999px;
+            padding: 4px 8px;
+        }
+
+        .badge-pending {
+            background: var(--warning-soft);
+            color: #92400e;
+        }
+
+        .badge-done {
+            background: var(--success-soft);
+            color: #166534;
+        }
+
+        .badge-priority {
+            font-size: 11px;
+            border-radius: 999px;
+            padding: 4px 9px;
+        }
+
+        .badge-low {
+            background: #ecfdf5;
+            color: #15803d;
+        }
+
+        .badge-medium {
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .badge-high {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .btn-table {
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 999px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 24px 8px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .small-note {
+            margin-top: 6px;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-align: right;
+        }
+
+        /* Filter + search */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .filter-chip {
+            border-radius: 999px;
+            border: 1px solid #d1d5db;
+            padding: 4px 10px;
+            font-size: 11px;
+            background: #f9fafb;
+            color: #4b5563;
+            cursor: pointer;
+        }
+
+        .filter-chip.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .search-input {
+            max-width: 220px;
+            font-size: 12px;
+        }
+
+        .search-input .form-control {
+            font-size: 12px;
+        }
+
+        /* Scrollbar (optional subtle) */
+        ::-webkit-scrollbar {
+            width: 7px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="top-bar">
+    <div class="top-bar-inner">
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="bi bi-check2-circle"></i>
+            </div>
+            <div>
+                <div class="brand-title">To-Do Task Manager</div>
+                <div class="brand-subtitle">Clean • Light • Professional UI</div>
+            </div>
+        </div>
+        <div class="top-right-text">
+            Software Engineering Mini Project
+        </div>
+    </div>
+</div>
+
+<div class="app-shell">
+    <!-- Header -->
+    {% set total = tasks|length %}
+    {% set done = tasks|selectattr("is_done", "equalto", 1)|list %}
+    {% set completed = done|length %}
+    {% set pending = tasks|selectattr("is_done", "equalto", 0)|list %}
+    {% set percent = 0 if total == 0 else (completed * 100 // total) %}
+
+    <div class="page-header">
+        <div class="page-title">
+            <i class="bi bi-layout-text-sidebar-reverse"></i>
+            Task dashboard
+        </div>
+        <div class="page-subtitle">
+            Add, track, and manage your tasks in a structured way suitable for academic reports and demos.
+        </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary-row">
+        <div class="summary-card">
+            <div class="summary-label">Total tasks</div>
+            <div class="summary-value">{{ total }}</div>
+            <div class="summary-extra">Overall workload</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-label">Pending</div>
+            <div class="summary-value">{{ pending|length }}</div>
+            <div class="summary-extra">Items to focus on</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-label">Completed</div>
+            <div class="summary-value">{{ completed }}</div>
+            <div class="summary-extra">
+                <span class="summary-chip">
+                    <i class="bi bi-arrow-up-short"></i> Keep it up
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-card">
+        <div class="progress-label-row">
+            <span>Overall progress</span>
+            <span>{{ percent }}% complete</span>
+        </div>
+        <div class="progress">
+            <div class="progress-bar"
+                 role="progressbar"
+                 style="width: {{ percent }}%;"
+                 aria-valuenow="{{ percent }}"
+                 aria-valuemin="0"
+                 aria-valuemax="100"></div>
+        </div>
+    </div>
+
+    <!-- Main grid -->
+    <div class="main-grid">
+        <!-- New Task Form -->
+        <div>
+            <div class="section-title">Add new task</div>
+            <div class="card-panel">
+                <form method="POST" action="{{ url_for('add_task') }}">
+                    <div class="mb-3">
+                        <label class="form-label">Title *</label>
+                        <input type="text"
+                               name="title"
+                               class="form-control"
+                               placeholder="Example: Complete SE documentation"
+                               required>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Due date</label>
+                            <input type="date" name="due_date" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Priority</label>
+                            <select name="priority" class="form-select">
+                                <option value="Low">Low</option>
+                                <option value="Medium" selected>Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea
+                                name="description"
+                                class="form-control"
+                                rows="2"
+                                placeholder="Optional: short details about the task"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-plus-lg me-1"></i>Add task
+                    </button>
+
+                    <div class="hint-text">
+                        Tip: Break your project into small steps like “Draw DFD”, “Write SRS intro”, “Test add-task feature”.
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Task List -->
+        <div>
+            <div class="section-title">Task list</div>
+            <div class="card-panel">
+                {% if tasks|length == 0 %}
+                    <div class="empty-state">
+                        No tasks yet. Use the form on the left to add your first task.
+                    </div>
+                {% else %}
+                    <!-- Filter bar -->
+                    <div class="filter-bar">
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" class="filter-chip active" data-filter="all">
+                                All
+                            </button>
+                            <button type="button" class="filter-chip" data-filter="pending">
+                                Pending
+                            </button>
+                            <button type="button" class="filter-chip" data-filter="done">
+                                Completed
+                            </button>
+                        </div>
+
+                        <div class="ms-auto d-flex align-items-center gap-2">
+                            <div class="input-group input-group-sm search-input">
+                                <span class="input-group-text bg-white border-end-0">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input type="text"
+                                       id="taskSearch"
+                                       class="form-control border-start-0"
+                                       placeholder="Search tasks...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="task-list-container">
+                        <table class="table table-borderless align-middle" id="taskTable">
+                            <thead>
+                            <tr>
+                                <th style="width: 40px;">#</th>
+                                <th>Task</th>
+                                <th style="width: 120px;">Due</th>
+                                <th style="width: 90px;">Priority</th>
+                                <th style="width: 90px;">Status</th>
+                                <th style="width: 170px;">Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for task in tasks %}
+                                <tr
+                                    data-status="{% if task['is_done'] == 1 %}done{% else %}pending{% endif %}"
+                                    data-title="{{ task['title']|lower }}"
+                                    data-desc="{{ (task['description'] or '')|lower }}"
+                                >
+                                    <td>{{ loop.index }}</td>
+
+                                    <td>
+                                        <div class="task-title {% if task['is_done'] == 1 %}completed{% endif %}">
+                                            {{ task['title'] }}
+                                        </div>
+                                        {% if task['description'] %}
+                                            <div class="task-desc">{{ task['description'] }}</div>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>{{ task['due_date'] or "-" }}</td>
+
+                                    <td>
+                                        {% if task['priority'] == 'High' %}
+                                            <span class="badge-priority badge-high">High</span>
+                                        {% elif task['priority'] == 'Medium' %}
+                                            <span class="badge-priority badge-medium">Medium</span>
+                                        {% else %}
+                                            <span class="badge-priority badge-low">Low</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {% if task['is_done'] == 1 %}
+                                            <span class="badge-status badge-done">Completed</span>
+                                        {% else %}
+                                            <span class="badge-status badge-pending">Pending</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            <a href="{{ url_for('toggle_task', task_id=task['id']) }}"
+                                               class="btn btn-outline-secondary btn-table">
+                                                {% if task['is_done'] == 1 %}Mark pending{% else %}Mark done{% endif %}
+                                            </a>
+
+                                            <button
+                                                    type="button"
+                                                    class="btn btn-outline-secondary btn-table"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#editModal{{ task['id'] }}">
+                                                Edit
+                                            </button>
+
+                                            <a href="{{ url_for('delete_task', task_id=task['id']) }}"
+                                               class="btn btn-outline-danger btn-table"
+                                               onclick="return confirm('Are you sure you want to delete this task?');">
+                                                Delete
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Edit Modal -->
+                                <div class="modal fade" id="editModal{{ task['id'] }}" tabindex="-1"
+                                     aria-labelledby="editModalLabel{{ task['id'] }}" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <form method="POST" action="{{ url_for('edit_task', task_id=task['id']) }}">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="editModalLabel{{ task['id'] }}">
+                                                        Edit task
+                                                    </h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                            aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Title</label>
+                                                        <input type="text"
+                                                               name="title"
+                                                               class="form-control"
+                                                               value="{{ task['title'] }}"
+                                                               required>
+                                                    </div>
+
+                                                    <div class="row g-2 mb-3">
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">Due date</label>
+                                                            <input type="date"
+                                                                   name="due_date"
+                                                                   class="form-control"
+                                                                   value="{{ task['due_date'] }}">
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">Priority</label>
+                                                            <select name="priority" class="form-select">
+                                                                <option value="Low" {% if task['priority']=='Low' %}selected{% endif %}>Low</option>
+                                                                <option value="Medium" {% if task['priority']=='Medium' %}selected{% endif %}>Medium</option>
+                                                                <option value="High" {% if task['priority']=='High' %}selected{% endif %}>High</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="mb-2">
+                                                        <label class="form-label">Description</label>
+                                                        <textarea
+                                                                name="description"
+                                                                class="form-control"
+                                                                rows="2">{{ task['description'] }}</textarea>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button"
+                                                            class="btn btn-outline-secondary btn-sm"
+                                                            data-bs-dismiss="modal">
+                                                        Cancel
+                                                    </button>
+                                                    <button type="submit" class="btn btn-primary btn-sm">
+                                                        Save changes
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+
+                <div class="small-note">
+                    This interface is designed to be simple, readable, and suitable for Software Engineering documentation.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Frontend filter + search (no backend change)
+    const filterChips = document.querySelectorAll(".filter-chip");
+    const rows = document.querySelectorAll("#taskTable tbody tr");
+    const searchInput = document.getElementById("taskSearch");
+
+    function applyFilters() {
+        const activeChip = document.querySelector(".filter-chip.active");
+        const filter = activeChip ? activeChip.getAttribute("data-filter") : "all";
+        const query = (searchInput?.value || "").toLowerCase();
+
+        rows.forEach(row => {
+            const status = row.getAttribute("data-status");
+            const title = row.getAttribute("data-title") || "";
+            const desc = row.getAttribute("data-desc") || "";
+
+            let visible = true;
+
+            if (filter !== "all" && status !== filter) {
+                visible = false;
+            }
+
+            if (query && !(title.includes(query) || desc.includes(query))) {
+                visible = false;
+            }
+
+            row.style.display = visible ? "" : "none";
+        });
+    }
+
+    filterChips.forEach(chip => {
+        chip.addEventListener("click", () => {
+            filterChips.forEach(c => c.classList.remove("active"));
+            chip.classList.add("active");
+            applyFilters();
+        });
+    });
+
+    if (searchInput) {
+        searchInput.addEventListener("input", applyFilters);
+    }
+</script>
+
+</body>
+</html>
